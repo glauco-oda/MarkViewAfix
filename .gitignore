@@ -1,0 +1,35 @@
+# Visual Studio / .NET Core
+.vs/
+[Oo]bj/
+[Bb]in/
+.vscode/
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+publish/
+Publish/
+Publish_SelfContained/
+x64/
+x86/
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*.~*
+.tmp/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# User-specific files
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+
+# Local env
+.env
+.env.local

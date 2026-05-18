@@ -1,0 +1,77 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+body {
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 2rem 2.5rem;
+  line-height: 1.8;
+  color: #0B1C30;
+  background: #ffffff;
+}
+
+h1, h2, h3, h4 {
+  color: #182559;
+  border-bottom: 1px solid #E5EEFF;
+  padding-bottom: .3em;
+  margin-top: 1.6em;
+}
+
+a {
+  color: #182559;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: opacity 0.2s;
+}
+a:hover { opacity: 0.65; }
+
+code {
+  font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  background: #eff4ff;
+  color: #182559;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: .88em;
+  border: 1px solid #C6C5D1;
+}
+
+pre {
+  background: #F8FAFC;
+  padding: 1.2rem;
+  border-radius: 8px;
+  border: 1px solid #C6C5D1;
+  overflow-x: auto;
+}
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font-size: 1em;
+}
+
+blockquote {
+  border-left: 4px solid #E4BA27;
+  background: #eff4ff;
+  margin: 1.2em 0;
+  padding: .8rem 1.2rem;
+  border-radius: 0 6px 6px 0;
+  color: #182559;
+  font-style: italic;
+  opacity: .92;
+}
+
+table { border-collapse: collapse; width: 100%; }
+th {
+  background: #182559;
+  color: #ffffff;
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 600;
+}
+td { border: 1px solid #E5EEFF; padding: 8px 14px; }
+tr:nth-child(even) td { background: #F8F9FF; }
+
+img { max-width: 100%; border-radius: 6px; }
+
+hr { border: none; border-top: 1px solid #E5EEFF; margin: 2em 0; }
