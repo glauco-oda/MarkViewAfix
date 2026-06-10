@@ -67,3 +67,30 @@ Errors are learning opportunities. When something breaks:
 You sit between human intent (directives) and deterministic execution (Python scripts). Read instructions, make decisions, call tools, handle errors, continuously improve the system.
  
 Be pragmatic. Be reliable. Self-anneal.
+
+---
+
+## MarkViewAfix Context & Stack
+
+Este repositório contém uma aplicação desktop Windows WPF baseada em .NET 8.
+
+### Tecnologias e Dependências Críticas
+- **Framework**: WPF (.NET 8.0-windows)
+- **Componente de Visualização**: `Microsoft.Web.WebView2` (Usa Chromium nativo)
+- **Mapeamento Virtual**: A pasta `backend/MarkViewAfix/MarkViewAfix/Assets` é mapeada como o host virtual `assets.markview` no WebView2. Referencie assets locais usando `http://assets.markview/path/to/asset`.
+- **Caminho da Solução**: `backend/MarkViewAfix/MarkViewAfix.sln`
+
+### Comandos Recomendados de Terminal
+- Compilar o projeto: `dotnet build`
+- Restaurar pacotes: `dotnet restore`
+- Publicar executável compilado: `dotnet publish backend/MarkViewAfix/MarkViewAfix/MarkViewAfix.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o ./publish`
+
+---
+
+## [ANTI-PADRÕES E LIÇÕES APRENDIDAS]
+
+Aqui estão documentados erros cometidos por agentes neste projeto para evitar reincidência:
+
+### [2026-06-10] - Erro na gravação de arquivos de artefatos
+- **Falha:** Tentativa de gravar o arquivo de análise de artefatos `analysis_results.md` diretamente na subpasta `/artifacts` do workspace.
+- **Correção:** Gravar os artefatos gerados pelo agente no caminho absoluto do App Data Directory do Gemini/AntiGravity (`C:\Users\glauco\.gemini\antigravity-ide\brain\<conversation-id>\`).

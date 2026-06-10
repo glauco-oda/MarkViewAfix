@@ -268,20 +268,32 @@ public partial class MainWindow : Window
 
     // --- DragDrop ---
 
-    private void Window_DragOver(object sender, DragEventArgs e)
+    private void Window_DragEnter(object sender, DragEventArgs e)
     {
-        e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop)
-            ? DragDropEffects.Copy
-            : DragDropEffects.None;
+        if (e.Data.GetDataPresent(DataFormats.FileDrop))
+        {
+            e.Effects = DragDropEffects.Copy;
+            DragDropOverlay.Visibility = Visibility.Visible;
+            e.Handled = true;
+        }
+    }
+
+    private void DragDropOverlay_DragLeave(object sender, DragEventArgs e)
+    {
+        DragDropOverlay.Visibility = Visibility.Collapsed;
         e.Handled = true;
     }
 
-    private void Window_Drop(object sender, DragEventArgs e)
+    private void DragDropOverlay_Drop(object sender, DragEventArgs e)
     {
-        if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
-        var files = (string[])e.Data.GetData(DataFormats.FileDrop);
-        var mdFile = files.FirstOrDefault(f => f.EndsWith(".md", StringComparison.OrdinalIgnoreCase));
-        if (mdFile is not null) _viewModel.OpenMarkdownFile(mdFile);
+        DragDropOverlay.Visibility = Visibility.Collapsed;
+        if (e.Data.GetDataPresent(DataFormats.FileDrop))
+        {
+            var files = (string[])e.Data.GetData(DataFormats.FileDrop);
+            var mdFile = files.FirstOrDefault(f => f.EndsWith(".md", StringComparison.OrdinalIgnoreCase));
+            if (mdFile is not null) _viewModel.OpenMarkdownFile(mdFile);
+        }
+        e.Handled = true;
     }
 
     // --- WebView2 init ---
@@ -328,6 +340,18 @@ public partial class MainWindow : Window
                 </body>
                 </html>
                 """);
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (!_viewModel.CheckUnsavedChanges())
+        {
+            e.Cancel = true;
+        }
+        else
+        {
+            base.OnClosing(e);
+        }
     }
 
     private void ToggleToc_Click(object sender, RoutedEventArgs e)

@@ -9,7 +9,7 @@ namespace MarkViewAfix;
 
 public partial class App : Application
 {
-    private readonly ServiceProvider _serviceProvider;
+    public static IServiceProvider ServiceProvider { get; private set; } = null!;
 
     public App()
     {
@@ -17,9 +17,15 @@ public partial class App : Application
         services.AddSingleton<IMarkdownService, MarkdownService>();
         services.AddSingleton<IRecentFilesService, RecentFilesService>();
         services.AddSingleton<IExportService, ExportService>();
+        
+        services.AddSingleton<IDiffService, DiffService>();
+        services.AddTransient<DiffViewModel>();
+        services.AddTransient<DiffWindow>();
+        
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<MainWindow>();
-        _serviceProvider = services.BuildServiceProvider();
+        
+        ServiceProvider = services.BuildServiceProvider();
 
         DispatcherUnhandledException += (_, args) =>
         {
@@ -40,6 +46,17 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        _serviceProvider.GetRequiredService<MainWindow>().Show();
+        var mainWindow = ServiceProvider.GetRequiredService<MainWindow>();
+        mainWindow.Show();
+
+        if (e.Args.Length > 0)
+        {
+            var filePath = e.Args[0].Trim('"', ' ');
+            if (System.IO.File.Exists(filePath) && filePath.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
+            {
+                var mainVm = ServiceProvider.GetRequiredService<MainViewModel>();
+                mainVm.OpenMarkdownFile(filePath);
+            }
+        }
     }
 }

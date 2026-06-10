@@ -1,8 +1,9 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MarkViewAfix.Helpers;
 using MarkViewAfix.Models;
 using MarkViewAfix.Services;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
@@ -71,7 +72,7 @@ public partial class MainViewModel : BaseViewModel
     }
     partial void OnEditorTextChanged(string value)
     {
-        if (!string.IsNullOrEmpty(_currentFilePath)) HasUnsavedChanges = true;
+        HasUnsavedChanges = true;
         _findStartIndex = 0;
         _previewTimer.Stop();
         _previewTimer.Start();
@@ -128,6 +129,16 @@ public partial class MainViewModel : BaseViewModel
     [RelayCommand] private void ToggleTheme() => IsDarkTheme = !IsDarkTheme;
 
     [RelayCommand]
+    private void OpenDiff()
+    {
+        var diffWindow = App.ServiceProvider.GetRequiredService<Views.DiffWindow>();
+        diffWindow.Owner = App.Current.MainWindow;
+        if (!string.IsNullOrEmpty(_currentFilePath))
+            diffWindow.PreloadFile(_currentFilePath);
+        diffWindow.Show();
+    }
+
+    [RelayCommand]
     private void OpenFile()
     {
         var dialog = new OpenFileDialog { Filter = "Markdown files (*.md)|*.md|All files (*.*)|*.*", Title = "Abrir arquivo Markdown" };
@@ -148,9 +159,90 @@ public partial class MainViewModel : BaseViewModel
         OpenMarkdownFile(file.Path);
     }
 
-    [RelayCommand(CanExecute = nameof(CanSave))]
-    private void SaveFile() { if (!string.IsNullOrEmpty(_currentFilePath)) DoSave(); }
-    private bool CanSave() => !string.IsNullOrEmpty(_currentFilePath);
+    [RelayCommand]
+    private void SaveFile()
+    {
+        if (string.IsNullOrEmpty(_currentFilePath))
+        {
+            SaveFileAs();
+        }
+        else
+        {
+            DoSave();
+        }
+    }
+
+    [RelayCommand]
+    private void SaveFileAs()
+    {
+        var dialog = new SaveFileDialog
+        {
+            Filter = "Markdown files (*.md)|*.md|All files (*.*)|*.*",
+            FileName = string.IsNullOrEmpty(_currentFilePath) ? "Sem título.md" : Path.GetFileName(_currentFilePath),
+            Title = "Salvar arquivo Markdown como..."
+        };
+
+        if (dialog.ShowDialog() != true) return;
+
+        try
+        {
+            File.WriteAllText(dialog.FileName, EditorText);
+            _currentFilePath = dialog.FileName;
+            CurrentFileName = Path.GetFileName(dialog.FileName);
+            HasUnsavedChanges = false;
+            _recentFilesService.Add(dialog.FileName);
+            RefreshRecentFiles();
+            OnPropertyChanged(nameof(HasFile));
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex);
+            MessageBox.Show($"Erro ao salvar como:\n{ex.Message}", "Erro", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    [RelayCommand]
+    private void NewFile()
+    {
+        if (!CheckUnsavedChanges()) return;
+
+        _currentFilePath = string.Empty;
+        EditorText = string.Empty;
+        CurrentFileName = "Sem título.md";
+        HasUnsavedChanges = false;
+        
+        var bodyHtml = string.Empty;
+        _lastBodyHtml = bodyHtml;
+        UpdateToc(bodyHtml);
+        RenderedHtml = BuildPage(bodyHtml);
+        UpdateCounts();
+        OnPropertyChanged(nameof(HasFile));
+
+        LayoutMode = LayoutMode.Split;
+    }
+
+    internal bool CheckUnsavedChanges()
+    {
+        if (!HasUnsavedChanges) return true;
+
+        var result = MessageBox.Show(
+            "Você tem alterações não salvas. Deseja salvá-las antes de prosseguir?",
+            "Alterações não salvas",
+            MessageBoxButton.YesNoCancel,
+            MessageBoxImage.Question);
+
+        if (result == MessageBoxResult.Yes)
+        {
+            SaveFile();
+            return !HasUnsavedChanges;
+        }
+        else if (result == MessageBoxResult.No)
+        {
+            return true;
+        }
+        
+        return false; // Cancelar
+    }
 
     [RelayCommand]
     private void SetLayout(string mode)
@@ -280,6 +372,8 @@ public partial class MainViewModel : BaseViewModel
 
     internal void OpenMarkdownFile(string path)
     {
+        if (!CheckUnsavedChanges()) return;
+
         try
         {
             var content = File.ReadAllText(path);

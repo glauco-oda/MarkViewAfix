@@ -9,12 +9,13 @@
         Height="700" Width="1100"
         MinHeight="400" MinWidth="600"
         AllowDrop="True"
-        Drop="Window_Drop"
-        DragOver="Window_DragOver"
+        DragEnter="Window_DragEnter"
         KeyDown="Window_KeyDown">
 
     <Window.InputBindings>
+        <KeyBinding Key="N" Modifiers="Ctrl" Command="{Binding NewFileCommand}"/>
         <KeyBinding Key="S" Modifiers="Ctrl" Command="{Binding SaveFileCommand}"/>
+        <KeyBinding Key="S" Modifiers="Ctrl+Shift" Command="{Binding SaveFileAsCommand}"/>
         <KeyBinding Key="F" Modifiers="Ctrl" Command="{Binding OpenFindReplaceCommand}"/>
         <KeyBinding Key="H" Modifiers="Ctrl" Command="{Binding OpenFindReplaceCommand}"/>
     </Window.InputBindings>
@@ -517,8 +518,10 @@
 
         <!-- Toolbar -->
         <ToolBar Grid.Row="0" Style="{StaticResource CustomToolBarStyle}">
-            <Button Content="☰ Abrir" Command="{Binding OpenFileCommand}" Style="{StaticResource ToolBarButtonStyle}"/>
+            <Button Content="📄 Novo" Command="{Binding NewFileCommand}" Style="{StaticResource ToolBarButtonStyle}" ToolTip="Novo Arquivo (Ctrl+N)"/>
+            <Button Content="☰ Abrir" Command="{Binding OpenFileCommand}" Style="{StaticResource ToolBarButtonStyle}" ToolTip="Abrir Arquivo"/>
             <Button Content="💾 Salvar" Command="{Binding SaveFileCommand}" Style="{StaticResource ToolBarButtonStyle}" ToolTip="Salvar (Ctrl+S)"/>
+            <Button Content="💾 Salvar Como..." Command="{Binding SaveFileAsCommand}" Style="{StaticResource ToolBarButtonStyle}" ToolTip="Salvar Como (Ctrl+Shift+S)"/>
             <Separator Style="{StaticResource ToolBarSeparatorStyle}"/>
 
             <!-- Recentes -->
@@ -582,6 +585,10 @@
             </Menu>
 
             <Separator Style="{StaticResource ToolBarSeparatorStyle}"/>
+            
+            <Button Content="↹ Comparar..." Command="{Binding OpenDiffCommand}" Style="{StaticResource ToolBarButtonStyle}"/>
+            <Separator Style="{StaticResource ToolBarSeparatorStyle}"/>
+
             <Button Content="◑ Tema" Command="{Binding ToggleThemeCommand}" Style="{StaticResource ToolBarButtonStyle}"/>
             <Button Content="◎ Zen" Command="{Binding ToggleZenModeCommand}" Style="{StaticResource ToolBarButtonStyle}" ToolTip="Modo Zen"/>
         </ToolBar>
@@ -874,7 +881,27 @@
 
             <!-- WebView2 Preview -->
             <wv2:WebView2 x:Name="WebView" Grid.Column="4"
+                          AllowExternalDrop="False"
                           CoreWebView2InitializationCompleted="WebView_CoreWebView2InitializationCompleted"/>
+
+            <!-- Drag and Drop Overlay -->
+            <Border x:Name="DragDropOverlay"
+                    Grid.Column="0" Grid.ColumnSpan="5"
+                    Background="#55182559"
+                    Visibility="Collapsed"
+                    AllowDrop="True"
+                    DragLeave="DragDropOverlay_DragLeave"
+                    Drop="DragDropOverlay_Drop">
+                <Grid>
+                    <Border Background="#F8F9FF" CornerRadius="12" BorderBrush="#182559" BorderThickness="2"
+                            HorizontalAlignment="Center" VerticalAlignment="Center" Padding="30,20">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="📥" FontSize="48" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                            <TextBlock Text="Solte o arquivo Markdown (.md) aqui para abrir" FontWeight="Bold" Foreground="#182559" FontSize="16" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
         </Grid>
 
         <!-- Status bar — always visible -->
