@@ -59,3 +59,13 @@ Este arquivo rastreia o escopo, a stack e o status das funcionalidades do **Mark
     ```bash
     dotnet publish backend/MarkViewAfix/MarkViewAfix/MarkViewAfix.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o ./publish
     ```
+
+---
+
+## Implementações Futuras e Sugestões
+
+1.  **Leitura de Arquivos JSON (Prioridade Máxima)**: Adicionar uma nova funcionalidade para a leitura de arquivos do tipo JSON, com renderização estruturada e realce (highlight) de sintaxe para facilitar a análise de payloads de dados e configs.
+2.  **Virtualização do Histórico no Menu**: A propriedade `RecentFiles` atualiza de forma reativa a UI do menu dropdown de forma simples. Pode-se implementar uma validação em tempo real em segundo plano para marcar visualmente como indisponíveis (em cinza ou vermelho com tooltip) arquivos que foram deletados do disco após o fechamento do app. (Parcialmente implementado: arquivos inexistentes exibem aviso ao tentar abrir).
+3.  **Melhoria no Scroll Sync (Sincronização de Rolagem)**: Embora a UI atual ofereça visualização dividida, uma sincronização de rolagem entre o editor de texto e a janela do WebView2 (rolar um faz rolar o outro proporcionalmente) elevaria a usabilidade no modo de edição dividida (Split Mode).
+4.  **Transição para Editor Avançado (AvalonEdit)**: O TextBox padrão do WPF atende muito bem aos propósitos atuais, mas carece de recursos como highlight de sintaxe Markdown nativo na área de digitação, auto-complete avançado e numeração nativa de linhas (atualmente gerenciada por um TextBox espelhado). A integração da biblioteca open-source AvalonEdit seria um upgrade de UX premium para a escrita técnica.
+

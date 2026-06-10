@@ -33,11 +33,9 @@ dotnet run --project backend/MarkViewAfix/MarkViewAfix/MarkViewAfix.csproj
 
 ## Histórico de Atualizações
 
-### [09/06/2026] — Implantação do Harness Context Layer
-- **Implementação:** Criação e configuração da camada de contexto do Harness para orquestração automática do repositório por agentes de Inteligência Artificial.
-- **Arquivos Criados/Atualizados:**
-  - `README.md` na raiz: Introdução ao projeto e histórico operacional.
-  - `specs.md` na raiz: Mapeamento da stack, matriz de recursos e comandos de compilação.
-  - `scripts/validate_harness.py`: Validador automático de metadados das diretrizes e arquivos obrigatórios.
-  - `AGENTS.md`, `CLAUDE.md` e `GEMINI.md` na raiz: Especialização das instruções do agente com a stack de WPF .NET 8, assets offline e seção de anti-padrões/lições aprendidas.
-- **Objetivo/Impacto:** Garantir que novos agentes compreendam instantaneamente as tecnologias do projeto, os limites do escopo de desenvolvimento e a saúde do repositório antes de realizar modificações.
+### [09/06/2026] — Implantação do Harness Context Layer e Sugestões de Melhorias
+- **Implementação:**
+  1. Criação e configuração da camada de contexto do Harness para orquestração automática do repositório por agentes de Inteligência Artificial, gerando o script de validação `scripts/validate_harness.py`, `specs.md` e especializando os arquivos `AGENTS.md`, `CLAUDE.md` e `GEMINI.md`.
+  2. Adição de sugestões de implementações futuras no arquivo `specs.md`, incluindo suporte para leitura de arquivos JSON (prioridade máxima), sincronização aprimorada de rolagem, virtualização do histórico de arquivos e transição para o editor AvalonEdit.
+- **Objetivo/Impacto:** Documentar o roteiro de melhorias e novas funcionalidades do projeto e prover suporte a agentes inteligentes de forma centralizada.
+
